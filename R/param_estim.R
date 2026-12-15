@@ -1031,9 +1031,8 @@ poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
       estim_sir$model   <- model_sir
     }
   }
-  if(TRUE){
-    # Effective Sample Size
-    estim_sir$ess <- 1 / sum(probs^2)
+  if(ess){
+    estim_sir$ess     <- sum(wt)^2/sum(wt^2)
   }
   return(estim_sir)
 }
