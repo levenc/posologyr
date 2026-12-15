@@ -18,7 +18,9 @@ poso_estim_mean(
 structure of NONMEM/rxode2 event records.}
 
 \item{prior_model}{A \code{posologyr} prior population pharmacokinetics
-model, a list of six objects.}
+model, a list of six objects. The population parameters must be
+mu-referenced. Other parameterizations would result in erroneous
+estimates. Models including inter-occasion variability are not supported.}
 
 \item{n_sample}{Number of samples.}
 
@@ -43,7 +45,12 @@ model using the estimated ETAs, \verb{$ess} the Effective Sample Size.
 }
 \description{
 Estimates the means of the posterior distribution of individual parameters by
-Importance Sampling (IS)
+Importance Sampling (IS) for mu-referenced population parameters, e.g. for a clearance, the mean of: CL = TVCL * exp(ETA_CL); where TVCL is
+the typical value, including the effects of covariates where applicable.
+}
+\details{
+Other parameterizations would result in erroneous estimates, and are not
+supported. Models including inter-occasion variability are not supported.
 }
 \examples{
 # model
