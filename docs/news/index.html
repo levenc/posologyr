@@ -50,12 +50,20 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.8.999" id="posologyr-v128999">posologyr v1.2.8.999<a class="anchor" aria-label="anchor" href="#posologyr-v128999"></a></h2>
+<div class="section level3">
+<h3 id="additional-feature-1-2-8-999">Additional feature<a class="anchor" aria-label="anchor" href="#additional-feature-1-2-8-999"></a></h3>
+<ul><li>
+<code><a href="../reference/poso_estim_mean.html">poso_estim_mean()</a></code> estimates the posterior mean of individual parameters by Importance Sampling (IS).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-2-8-999">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-2-8-999"></a></h3>
 <ul><li>Fix a bug where the interpolation was lost in <code><a href="../reference/poso_replace_et.html">poso_replace_et()</a></code>
 </li>
 <li>Restore the speed of MAP estimation with inter-occasion variability under rxode2 5.1.1 to 5.1.8, which re-translated the model at every evaluation of the objective function and made <code><a href="../reference/poso_estim_map.html">poso_estim_map()</a></code> about 10 times slower (<a href="https://github.com/levenc/posologyr/issues/70" class="external-link">#70</a>). The fix is also in rxode2 releases after 5.1.8 (nlmixr2/rxode2#1722).</li>
-<li>Check for NA in the inputs of <code>objective_function()</code>, and stop with an error message if needed.</li>
 <li>Fix a bug where <code>init_eta()</code> threw “subscript out of bounds” when the proposed initial values resulted in equal log-likelihood values.</li>
+<li>Check for NA in the inputs of <code>objective_function()</code>, and stop with an error message if needed.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.8" id="posologyr-v128">posologyr v1.2.8<a class="anchor" aria-label="anchor" href="#posologyr-v128"></a></h2><p class="text-muted">CRAN release: 2025-02-04</p>
 <ul><li>Relax the requirements of a dose optimization test using TDM data to account for computational differences observed with the alternative BLAS ATLAS on CRAN.</li>

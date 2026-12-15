@@ -1034,3 +1034,176 @@ poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
   }
   return(estim_sir)
 }
+
+#' Estimate the posterior means of the individual parameters by IS
+#'
+#' Estimates the means of the posterior distribution of individual parameters by
+#' Importance Sampling (IS)
+#'
+#'
+#' @param dat Dataframe. An individual subject dataset following the
+#'     structure of NONMEM/rxode2 event records.
+#' @param prior_model A \code{posologyr} prior population pharmacokinetics
+#'    model, a list of six objects.
+#' @param n_sample Number of samples.
+#' @param ess A boolean. Returns the Effective Sample Size computed as the ratio
+#' between the square of the sum of weights and the sum of the squared weights
+#' if set to `TRUE`.
+#' @param return_model A boolean. Returns a rxode2 model using the estimated
+#'    ETAs if set to `TRUE`.
+#' @param nocb A boolean. for time-varying covariates: the next observation
+#'     carried backward (nocb) interpolation style, similar to NONMEM.  If
+#'     `FALSE`, the last observation carried forward (locf) style will be used.
+#'     Defaults to `FALSE`.
+#'
+#' @return A named list consisting of one or more of the following elements
+#' depending on the input parameters of the function: `$eta` a vector of the ETAs
+#' corresponding to the arithmetic means of the posterior distribution of the
+#' individual parameters, estimated by Importance Sampling, `$model` an rxode2
+#' model using the estimated ETAs, `$ess` the Effective Sample Size.
+#'
+#' @import data.table
+#' @examples
+#' # model
+#' mod_run001 <- function() {
+#'   ini({
+#'     THETA_Cl <- 4.0
+#'     THETA_Vc <- 70.0
+#'     THETA_Ka <- 1.0
+#'     ETA_Cl ~ 0.2
+#'     ETA_Vc ~ 0.2
+#'     ETA_Ka ~ 0.2
+#'     prop.sd <- 0.05
+#'   })
+#'   model({
+#'     TVCl <- THETA_Cl
+#'     TVVc <- THETA_Vc
+#'     TVKa <- THETA_Ka
+#'
+#'     Cl <- TVCl*exp(ETA_Cl)
+#'     Vc <- TVVc*exp(ETA_Vc)
+#'     Ka <- TVKa*exp(ETA_Ka)
+#'
+#'     K20 <- Cl/Vc
+#'     Cc <- centr/Vc
+#'
+#'     d/dt(depot) = -Ka*depot
+#'     d/dt(centr) = Ka*depot - K20*centr
+#'     Cc ~ prop(prop.sd)
+#'   })
+#' }
+#' # df_patient01: event table for Patient01
+#' df_patient01 <- data.frame(ID=1,
+#'                         TIME=c(0.0,1.0,14.0),
+#'                         DV=c(NA,25.0,5.5),
+#'                         AMT=c(2000,0,0),
+#'                         EVID=c(1,0,0))
+#' # estimate the posterior means of population parameters
+#' poso_estim_mean(dat=df_patient01,prior_model=mod_run001,
+#' n_sample=1e4)
+#'
+#' @export
+poso_estim_mean <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
+                            ess=TRUE,return_model=TRUE,nocb=FALSE){
+
+  object <- posologyr(prior_model,dat,nocb)
+  if (check_for_iov(object)){
+    stop("models with inter-occasion variability are not supported")}
+
+  endpoints <- get_endpoints(object)
+  no_covariates  <- is.null(object$covariates)
+
+  dat           <- object$tdm_data
+  solved_model  <- object$solved_ppk_model
+  omega         <- object$omega
+  sigma         <- object$sigma
+  error_model   <- object$error_model
+  interpolation <- object$interpolation
+
+  ifelse(endpoints=="Cc",
+         y_obs <- data.frame(DV=dat[dat$EVID==0,"DV"],DVID="Cc"),
+         y_obs <- dat[dat$EVID==0,c("DV","DVID")])
+
+  ind_eta      <- which(diag(omega)>0)      # only parameters with IIV
+  nb_etas      <- length(ind_eta)
+  omega_sim    <- omega[ind_eta,ind_eta,drop=FALSE]    # only variances > 0
+
+  theta        <- rbind(object$theta)
+
+  eta_sim       <- mvtnorm::rmvnorm(n_sample,mean=rep(0,ncol(omega_sim)),
+                                    sigma=omega_sim)
+
+  eta_mat           <- matrix(0,nrow=n_sample,ncol=ncol(omega))
+  eta_mat[,ind_eta] <- eta_sim
+
+  eta_df            <- data.frame(eta_mat)
+
+  names(eta_df) <- attr(omega,"dimnames")[[1]]
+  eta_dt        <- data.table::data.table(eta_df)
+
+  param_cols    <- attr(omega,"dimnames")[[1]]
+  params        <- cbind(ID=1,eta_dt[,param_cols,with=F],theta)
+
+  f_all_endpoints <- rxode2::rxSolve(model_of(solved_model),
+                                     cbind(theta,eta_dt,row.names=NULL),
+                                     dat,covsInterpolation=interpolation,
+                                     returnType="data.table")
+
+  obs_res <- residual_error_all_endpoints(f_all_endpoints=f_all_endpoints,
+                                          y_obs=y_obs,
+                                          error_model=error_model,
+                                          sigma=sigma,
+                                          endpoints=endpoints)
+
+  # compute the log likelihood for importance sampling
+  ll_table <- data.table(cbind(sim.id=obs_res[["f_all_endpoints"]]$sim.id,
+                    y_obs=y_obs$DV,
+                    f=obs_res[["f_all_endpoints"]]$f,
+                    g=obs_res[["g_all_endpoints"]]$g))
+
+  # variables centipede to avoid notes in R CMD check
+  f <- g <- ll <- sim.id <- NA
+
+  ll_table[,ll := -0.5 * sum(((y_obs - f)/g)^2 + log(g^2)),by = sim.id]
+
+  ll_is <- ll_table[, unique(ll), by=sim.id][,2]
+
+  # compute the weights for the weighted average
+  wt <- exp(ll_is - max(ll_is))
+
+  #Compute the vector of ETAs associated with the weighted arithmetic means of
+  # the mu-referenced population parameters, e.g. for a clearance, the mean of:
+  # CL = TVCL * exp(ETA_CL)
+  # Conveniently exp(eta_hat) is the weighted arithmetic mean of exp(ETAs)
+  eta_hat <- eta_dt[1,]
+  eta_hat[1,] <- 0
+
+  for (index_eta in 1:nb_etas ){
+    eta_hat[[index_eta]] <- log(sum(exp(eta_dt[[index_eta]])*wt)/sum(wt))
+  }
+
+  estim_mean <- list(eta=eta_hat)
+
+  if(return_model){
+    params_mean <- cbind(eta_hat,theta,row.names=NULL)
+
+    if(no_covariates){
+      model_mean     <- rxode2::rxSolve(object$solved_ppk_model,
+                                        params_mean,
+                                        dat,covsInterpolation=interpolation)
+    } else {
+      covar         <- as.data.frame(dat[1,object$covariates])
+      names(covar)  <- object$covariates
+      model_mean    <- rxode2::rxSolve(object$solved_ppk_model,
+                                       cbind(params_mean,covar,
+                                             row.names=NULL),
+                                       dat,covsInterpolation=interpolation)
+    }
+    estim_mean$model   <- model_mean
+  }
+  if(ess){
+    estim_mean$ess     <- sum(wt)^2/sum(wt^2)
+  }
+  return(estim_mean)
+}
+
