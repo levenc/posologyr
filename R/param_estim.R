@@ -1141,9 +1141,6 @@ poso_estim_mean <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
   names(eta_df) <- attr(omega,"dimnames")[[1]]
   eta_dt        <- data.table::data.table(eta_df)
 
-  param_cols    <- attr(omega,"dimnames")[[1]]
-  params        <- cbind(ID=1,eta_dt[,param_cols,with=F],theta)
-
   f_all_endpoints <- rxode2::rxSolve(model_of(solved_model),
                                      cbind(theta,eta_dt,row.names=NULL),
                                      dat,covsInterpolation=interpolation,
