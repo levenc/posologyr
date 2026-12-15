@@ -1,8 +1,10 @@
 # posologyr v1.2.8.999
 
 ## Additional feature
-* `poso_estim_mean()` estimates the posterior mean of individual
-parameters by Importance Sampling (IS).
+* `poso_estim_mean()` estimates the posterior mean of individual parameters 
+by Importance Sampling (IS).
+* `poso_estim_sir()` is much faster now, and comes with the effective sample size
+(ESS) diagnostic.
 
 ## Bug fixes
 * Fix a bug where the interpolation was lost in `poso_replace_et()`

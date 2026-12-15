@@ -9,6 +9,7 @@ poso_estim_sir(
   prior_model = NULL,
   n_sample = 10000,
   n_resample = 1000,
+  ess = TRUE,
   return_model = TRUE,
   nocb = FALSE
 )
@@ -24,6 +25,10 @@ model, a list of six objects.}
 
 \item{n_resample}{Number of samples from the R-step}
 
+\item{ess}{A boolean. If set to \code{TRUE}: returns the Effective Sample Size
+computed as the ratio between the square of the sum of weights and the sum of
+the squared weights.}
+
 \item{return_model}{A boolean. Returns a rxode2 model using the estimated
 ETAs if set to \code{TRUE}.}
 
@@ -33,12 +38,11 @@ carried backward (nocb) interpolation style, similar to NONMEM.  If
 Defaults to \code{FALSE}.}
 }
 \value{
-If \code{return_model} is set to \code{FALSE}, a list of one element: a
-dataframe \verb{$eta} of ETAs from the posterior distribution, estimated by
-Sequential Importance Resampling.
-If \code{return_model} is set to \code{TRUE}, a list of the dataframe of the posterior
-distribution of ETA, and a rxode2 model using the estimated distributions of
-ETAs.
+A named list consisting of one or more of the following elements
+depending on the input parameters of the function: \verb{$eta} a dataframe of
+ETAs from the posterior distribution, estimated by #' Sequential Importance
+Resampling, \verb{$model} an rxode2 model using the estimated distributions of
+ETAs, \verb{$ess} the Effective Sample Size.
 }
 \description{
 Estimates the posterior distribution of individual parameters by

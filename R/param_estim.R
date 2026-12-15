@@ -755,6 +755,9 @@ poso_estim_mcmc <- function(dat=NULL,prior_model=NULL,return_model=TRUE,
 #'    model, a list of six objects.
 #' @param n_sample Number of samples from the S-step
 #' @param n_resample Number of samples from the R-step
+#' @param ess A boolean. If set to `TRUE`: returns the Effective Sample Size
+#' computed as the ratio between the square of the sum of weights and the sum of
+#' the squared weights.
 #' @param return_model A boolean. Returns a rxode2 model using the estimated
 #'    ETAs if set to `TRUE`.
 #' @param nocb A boolean. for time-varying covariates: the next observation
@@ -762,12 +765,11 @@ poso_estim_mcmc <- function(dat=NULL,prior_model=NULL,return_model=TRUE,
 #'     `FALSE`, the last observation carried forward (locf) style will be used.
 #'     Defaults to `FALSE`.
 #'
-#' @return If `return_model` is set to `FALSE`, a list of one element: a
-#' dataframe `$eta` of ETAs from the posterior distribution, estimated by
-#' Sequential Importance Resampling.
-#' If `return_model` is set to `TRUE`, a list of the dataframe of the posterior
-#' distribution of ETA, and a rxode2 model using the estimated distributions of
-#' ETAs.
+#' @return A named list consisting of one or more of the following elements
+#' depending on the input parameters of the function: `$eta` a dataframe of
+#' ETAs from the posterior distribution, estimated by #' Sequential Importance
+#' Resampling, `$model` an rxode2 model using the estimated distributions of
+#' ETAs, `$ess` the Effective Sample Size.
 #'
 #' @import data.table
 #' @examples
@@ -811,7 +813,8 @@ poso_estim_mcmc <- function(dat=NULL,prior_model=NULL,return_model=TRUE,
 #'
 #' @export
 poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
-                           n_resample=1e3,return_model=TRUE,nocb=FALSE){
+                           n_resample=1e3,ess=TRUE,return_model=TRUE,
+                           nocb=FALSE){
 
   object <- posologyr(prior_model,dat,nocb)
   endpoints <- get_endpoints(object)
@@ -956,27 +959,23 @@ poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
                                           sigma=sigma,
                                           endpoints=endpoints)
 
-  f_all_sim <- dcast(obs_res$f_all_endpoints, formula = sim.id ~ rowid(sim.id),
-                     value.var = "f")
-  g_all_sim <- dcast(obs_res$g_all_endpoints, formula = sim.id ~ rowid(sim.id),
-                     value.var = "g")
+  # compute the log likelihood for importance sampling
+  ll_table <- data.table(cbind(sim.id=obs_res[["f_all_endpoints"]]$sim.id,
+                               y_obs=y_obs$DV,
+                               f=obs_res[["f_all_endpoints"]]$f,
+                               g=obs_res[["g_all_endpoints"]]$g))
 
-  LL_func  <- function(simu_obs){ #doi: 10.4196/kjpp.2012.16.2.97
-    eta_id   <- simu_obs[1]
-    eta      <- eta_sim[eta_id,]
-    f        <- simu_obs[-1]
-    g        <- g_all_sim[eta_id,-1]
-    minus_LL <- 0.5*objective_function(y_obs=y_obs$DV,f=f,g=g,eta=eta,
-                                       solve_omega=solve_omega)
-    return(-minus_LL)
-  }
+  # variables centipede to avoid notes in R CMD check
+  f <- g <- ll <- sim.id <- NA
 
-  lf        <- apply(f_all_sim,MARGIN=1,FUN=LL_func)
-  lp        <- mvtnorm::dmvnorm(eta_sim,mean=rep(0,ncol(omega_sim)),
-                                sigma=omega_sim,log=TRUE)
-  md        <- max(lf - lp)
-  wt        <- exp(lf - lp - md)
-  probs     <- wt/sum(wt)
+  ll_table[,ll := -0.5 * sum(((y_obs - f)/g)^2 + log(g^2)),by = sim.id]
+
+  ll_is <- ll_table[, unique(ll), by=sim.id][,2]
+
+  # compute the weights for the weighted average
+  wt <- exp(ll_is - max(ll_is))
+
+  probs     <- unlist(wt/sum(wt))
 
   #R-step
   indices   <- sample(1:n_sample, size = n_resample, prob = probs,
@@ -1031,6 +1030,10 @@ poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
       }
       estim_sir$model   <- model_sir
     }
+  }
+  if(TRUE){
+    # Effective Sample Size
+    estim_sir$ess <- 1 / sum(probs^2)
   }
   return(estim_sir)
 }
