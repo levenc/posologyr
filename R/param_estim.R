@@ -1038,8 +1038,7 @@ poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
 #' Estimate the posterior means of the individual parameters by IS
 #'
 #' Estimates the means of the posterior distribution of individual parameters by
-#' Importance Sampling (IS) for mu-referenced population parameters, e.g. for a clearance, the mean of: CL = TVCL * exp(ETA_CL); where TVCL is
-#' the typical value, including the effects of covariates where applicable.
+#' Importance Sampling (IS).
 #'
 #' Other parameterizations would result in erroneous estimates, and are not
 #' supported. Models including inter-occasion variability are not supported.
@@ -1048,9 +1047,7 @@ poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
 #' @param dat Dataframe. An individual subject dataset following the
 #'     structure of NONMEM/rxode2 event records.
 #' @param prior_model A \code{posologyr} prior population pharmacokinetics
-#'    model, a list of six objects. The population parameters must be
-#'    mu-referenced. Other parameterizations would result in erroneous
-#'    estimates. Models including inter-occasion variability are not supported.
+#'    model, a list of six objects. Models including inter-occasion variability are not supported.
 #' @param n_sample Number of samples.
 #' @param ess A boolean. If set to `TRUE`: returns the Effective Sample Size
 #' computed as the ratio between the square of the sum of weights and the sum of
@@ -1175,7 +1172,7 @@ poso_estim_mean <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
   wt <- exp(ll_is - max(ll_is))
 
   #Compute the vector of ETAs associated with the weighted arithmetic means of
-  # the mu-referenced population parameters, e.g. for a clearance, the mean of:
+  # the population parameters, e.g. for a clearance, the mean of:
   # CL = TVCL * exp(ETA_CL)
   # Conveniently exp(eta_hat) is the weighted arithmetic mean of exp(ETAs)
   eta_hat <- eta_dt[1,]
