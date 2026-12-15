@@ -1046,9 +1046,9 @@ poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
 #' @param prior_model A \code{posologyr} prior population pharmacokinetics
 #'    model, a list of six objects.
 #' @param n_sample Number of samples.
-#' @param ess A boolean. Returns the Effective Sample Size computed as the ratio
-#' between the square of the sum of weights and the sum of the squared weights
-#' if set to `TRUE`.
+#' @param ess A boolean. If set to `TRUE`: returns the Effective Sample Size
+#' computed as the ratio between the square of the sum of weights and the sum of
+#' the squared weights.
 #' @param return_model A boolean. Returns a rxode2 model using the estimated
 #'    ETAs if set to `TRUE`.
 #' @param nocb A boolean. for time-varying covariates: the next observation

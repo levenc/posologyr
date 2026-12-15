@@ -22,9 +22,9 @@ model, a list of six objects.}
 
 \item{n_sample}{Number of samples.}
 
-\item{ess}{A boolean. Returns the Effective Sample Size computed as the ratio
-between the square of the sum of weights and the sum of the squared weights
-if set to \code{TRUE}.}
+\item{ess}{A boolean. If set to \code{TRUE}: returns the Effective Sample Size
+computed as the ratio between the square of the sum of weights and the sum of
+the squared weights.}
 
 \item{return_model}{A boolean. Returns a rxode2 model using the estimated
 ETAs if set to \code{TRUE}.}
@@ -39,7 +39,7 @@ A named list consisting of one or more of the following elements
 depending on the input parameters of the function: \verb{$eta} a vector of the ETAs
 corresponding to the arithmetic means of the posterior distribution of the
 individual parameters, estimated by Importance Sampling, \verb{$model} an rxode2
-model using the estimated ETAs, \verb{$ess} the Effective Sample Size diagnostic.
+model using the estimated ETAs, \verb{$ess} the Effective Sample Size.
 }
 \description{
 Estimates the means of the posterior distribution of individual parameters by

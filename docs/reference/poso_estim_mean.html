@@ -87,9 +87,9 @@ model, a list of six objects.</p></dd>
 
 
 <dt id="arg-ess">ess<a class="anchor" aria-label="anchor" href="#arg-ess"></a></dt>
-<dd><p>A boolean. Returns the Effective Sample Size computed as the ratio
-between the square of the sum of weights and the sum of the squared weights
-if set to <code>TRUE</code>.</p></dd>
+<dd><p>A boolean. If set to <code>TRUE</code>: returns the Effective Sample Size
+computed as the ratio between the square of the sum of weights and the sum of
+the squared weights.</p></dd>
 
 
 <dt id="arg-return-model">return_model<a class="anchor" aria-label="anchor" href="#arg-return-model"></a></dt>
@@ -110,7 +110,7 @@ Defaults to <code>FALSE</code>.</p></dd>
 depending on the input parameters of the function: <code>$eta</code> a vector of the ETAs
 corresponding to the arithmetic means of the posterior distribution of the
 individual parameters, estimated by Importance Sampling, <code>$model</code> an rxode2
-model using the estimated ETAs, <code>$ess</code> the Effective Sample Size diagnostic.</p>
+model using the estimated ETAs, <code>$ess</code> the Effective Sample Size.</p>
     </div>
 
     <div class="section level2">
