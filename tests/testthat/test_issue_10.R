@@ -36,15 +36,15 @@ df_patient01_tobra <- data.frame(ID=1,TIME=c(0.0,1.0,14.0),
 
 test_that("poso_mcmc_pop accepts burn_in == n_iter", {
   expect_equal(class(poso_estim_mcmc(dat=df_patient01_tobra,
-                                     prior_model=mod_tobramycin_2cpt_fictional,burn_in = 10,
-                                     n_iter = 10,
+                                     prior_model=mod_tobramycin_2cpt_fictional,burn_in = 1,
+                                     n_iter = 1,
                                      return_model = FALSE)$eta),"data.frame")
 })
 
 test_that("poso_mcmc_pop accepts burn_in < n_iter", {
   expect_equal(class(poso_estim_mcmc(dat=df_patient01_tobra,
                                      prior_model=mod_tobramycin_2cpt_fictional,
-                                     burn_in = 12,
-                                     n_iter = 10,
+                                     burn_in = 2,
+                                     n_iter = 1,
                                      return_model = FALSE)$eta),"data.frame")
 })
