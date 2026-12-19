@@ -21,6 +21,8 @@ validate_dat <- function(tdm_data){
   if (is.null(tdm_data$EVID)) stop("EVID is missing from the patient record")
   if (is.null(tdm_data$AMT)) stop("AMT is missing from the patient record")
   if (is.null(tdm_data$DV)) stop("DV is missing from the patient record")
+  if (!identical(tdm_data$TIME,sort(tdm_data$TIME))) {
+    stop("the data set is not sorted by TIME")}
 }
 
 validate_priormod <- function(priormod){
