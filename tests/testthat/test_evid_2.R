@@ -20,21 +20,34 @@ evid2_at <- function(times) {
   d[order(d$TIME), ]
 }
 
-# poso_estim_map(dat = plain,              prior_model = mod_run001)$eta
-# poso_estim_map(dat = evid2_at(6),        prior_model = mod_run001)$eta  # recycling warnings
-# poso_estim_map(dat = evid2_at(c(6, 10)), prior_model = mod_run001)$eta  # no warning
-
+test_map_1 <- function(){
+  set.seed(1)
+  poso_estim_map(dat = plain,prior_model = mod_run001,
+                 return_model = FALSE)$eta
+}
+test_map_2 <- function(){
+  set.seed(1)
+  poso_estim_map(dat = evid2_at(c(6, 10)), prior_model = mod_run001,
+                 return_model = FALSE)$eta
+}
 test_that("EVID 2 records do not shift the pairing of obs and pred for MAP estimation", {
-  expect_equal(poso_estim_map(dat = plain,              prior_model = mod_run001,
-                              return_model = FALSE)$eta,
-               poso_estim_map(dat = evid2_at(c(6, 10)), prior_model = mod_run001,
-                              return_model = FALSE)$eta, tolerance=1e-3)
+  expect_equal(test_map_1(),
+               test_map_2())
 }
 )
-# test_that("EVID 2 records do not shift the pairing of obs and pred for mean estimation", {
-#   expect_equal(poso_estim_mean(dat = plain,              prior_model = mod_run001,
-#                                return_model = FALSE)$eta,
-#                poso_estim_mean(dat = evid2_at(c(6, 10)), prior_model = mod_run001,
-#                                return_model = FALSE)$eta)
-# }
-# )
+
+test_mean_1 <- function(){
+  set.seed(1)
+  poso_estim_mean(dat = plain,prior_model = mod_run001,
+                  return_model = FALSE)$eta
+}
+test_mean_2 <- function(){
+  set.seed(1)
+  poso_estim_mean(dat = evid2_at(c(6, 10)), prior_model = mod_run001,
+                  return_model = FALSE)$eta
+}
+test_that("EVID 2 records do not shift the pairing of obs and pred for mean estimation", {
+  expect_equal(test_mean_1(),
+               test_mean_2())
+}
+)

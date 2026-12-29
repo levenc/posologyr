@@ -952,7 +952,7 @@ poso_estim_sir <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
                                        dat,covsInterpolation=interpolation,
                                        returnType="data.table")
   }
-
+print(f_all_endpoints)
   obs_res <- residual_error_all_endpoints(f_all_endpoints=f_all_endpoints,
                                           y_obs=y_obs,
                                           error_model=error_model,
@@ -1150,6 +1150,14 @@ poso_estim_mean <- function(dat=NULL,prior_model=NULL,n_sample=1e4,
                                      cbind(theta,eta_dt,row.names=NULL),
                                      dat,covsInterpolation=interpolation,
                                      returnType="data.table")
+
+  #EVID == 2 rows are kept in the rxode2 simulation, but DV is ignored for these
+  # rows, this leads to a discrepancy between predictions (f) and observations
+  # (y_obs)
+  # if there is at least one EVID == 2, the evid column exists
+  if(!is.null(f_all_endpoints$evid)){
+    f_all_endpoints <- f_all_endpoints[f_all_endpoints$evid == 0,]
+  }
 
   obs_res <- residual_error_all_endpoints(f_all_endpoints=f_all_endpoints,
                                           y_obs=y_obs,
