@@ -171,6 +171,14 @@ init_eta <- function(object,estim_with_iov,omega_iov=NULL,endpoints=NULL){
                                        returnType="data.table")
   }
 
+  #EVID == 2 rows are kept in the rxode2 simulation, but DV is ignored for these
+  # rows, this leads to a discrepancy between predictions (f) and observations
+  # (y_obs)
+  # if there is at least one EVID == 2, the evid column exists
+  if(!is.null(f_all_endpoints$evid)){
+    f_all_endpoints <- f_all_endpoints[f_all_endpoints$evid == 0,]
+  }
+
   # binding the simulated observations with DVID, the DVID column is recycled
   f_all_endpoints <- data.table::data.table(f_all_endpoints,DVID=y_obs$DVID)
 

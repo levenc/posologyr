@@ -99,6 +99,19 @@ errpred <- function(eta_estim=NULL,
                                             estim_with_iov=estim_with_iov,
                                             endpoints=endpoints))
 
+  names_f_all_endpoints <- names(f_all_endpoints)
+
+  #EVID == 2 rows are kept in the rxode2 simulation, but DV is ignored for these
+  # rows, this leads to a discrepancy between predictions (f) and observations
+  # (y_obs)
+  if(length(dat[dat$EVID==0,1]) != length(f_all_endpoints[,1]))
+  {
+
+    f_all_endpoints <- as.data.frame(f_all_endpoints[which(dat[dat$EVID %in% c(0,2),
+                                                               ]$EVID == 0),1])
+    names(f_all_endpoints) <- names_f_all_endpoints
+  }
+
   obs_res <- residual_error_all_endpoints(f_all_endpoints=f_all_endpoints,
                                           y_obs=y_obs,
                                           error_model=error_model,
@@ -110,5 +123,6 @@ errpred <- function(eta_estim=NULL,
                                     g=obs_res$g_all_endpoints$g,
                                     eta=eta_estim,
                                     solve_omega=solve_omega)
+
   return(optimize_me)
 }
