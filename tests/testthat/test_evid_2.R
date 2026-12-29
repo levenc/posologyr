@@ -51,3 +51,17 @@ test_that("EVID 2 records do not shift the pairing of obs and pred for mean esti
                test_mean_2())
 }
 )
+
+test_sir_1 <- function(){
+  set.seed(1)
+  mean(poso_estim_sir(plain,mod_run001)$eta$ETA_Cl)
+}
+test_sir_2 <- function(){
+  set.seed(1)
+  mean(poso_estim_sir(evid2_at(c(6,10)),mod_run001)$eta$ETA_Cl)
+}
+test_that("EVID 2 records do not shift the pairing of obs and pred for sir estimation", {
+  expect_equal(test_sir_1(),
+               test_sir_2())
+}
+)
