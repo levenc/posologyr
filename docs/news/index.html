@@ -53,13 +53,14 @@
 <div class="section level3">
 <h3 id="additional-feature-1-2-8-999">Additional feature<a class="anchor" aria-label="anchor" href="#additional-feature-1-2-8-999"></a></h3>
 <ul><li>
-<code><a href="../reference/poso_estim_mean.html">poso_estim_mean()</a></code> estimates the posterior mean of individual parameters by Importance Sampling (IS).</li>
+<code><a href="../reference/poso_estim_mean.html">poso_estim_mean()</a></code> estimates the posterior mean of individual parameters by importance sampling.</li>
 <li>
 <code><a href="../reference/poso_estim_sir.html">poso_estim_sir()</a></code> is much faster now, and comes with the effective sample size (ESS) diagnostic.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-1-2-8-999">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-2-8-999"></a></h3>
-<ul><li>Fix a bug where the interpolation was lost in <code><a href="../reference/poso_replace_et.html">poso_replace_et()</a></code>
+<ul><li>EVID 2 records no longer shift the pairing of observations and predictions</li>
+<li>Fix a bug where the interpolation was lost in <code><a href="../reference/poso_replace_et.html">poso_replace_et()</a></code>
 </li>
 <li>Restore the speed of MAP estimation with inter-occasion variability under rxode2 5.1.1 to 5.1.8, which re-translated the model at every evaluation of the objective function and made <code><a href="../reference/poso_estim_map.html">poso_estim_map()</a></code> about 10 times slower (<a href="https://github.com/levenc/posologyr/issues/70" class="external-link">#70</a>). The fix is also in rxode2 releases after 5.1.8 (nlmixr2/rxode2#1722).</li>
 <li>Fix a bug where <code>init_eta()</code> threw “subscript out of bounds” when the proposed initial values resulted in equal log-likelihood values.</li>

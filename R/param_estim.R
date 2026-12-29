@@ -529,9 +529,8 @@ poso_estim_mcmc <- function(dat=NULL,prior_model=NULL,return_model=TRUE,
                             control=list(n_kernel=c(2,2,2),
                             stepsize_rw=0.4,proba_mcmc=0.3,nb_max=3)){
   object <- posologyr(prior_model,dat,nocb)
-  if(check_for_iov(object)) stop("IOV is not supported, poso_estim_sir() can be
-                                 used instead to estimate the posterior
-                                 distributions")
+  if(check_for_iov(object)) stop("IOV is not supported, poso_estim_sir() can be used instead to estimate the posterior distributions")
+  if(2 %in% unique(object$tdm_data$EVID)) stop("EVID == 2 is not supported, poso_estim_sir() can be used instead to estimate the posterior distributions")
   endpoints <- get_endpoints(object)
   no_covariates <- is.null(object$covariates)
 
