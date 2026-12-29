@@ -16,7 +16,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #-------------------------------------------------------------------------
 
-validate_dat <- function(tdm_data){
+validate_dat <- function(tdm_data){ #checks for required columns,
+                                    # and implicitly enforces the use of
+                                    # uppercase letters
   if (is.null(tdm_data$TIME)) stop("TIME is missing from the patient record")
   if (is.null(tdm_data$EVID)) stop("EVID is missing from the patient record")
   if (is.null(tdm_data$AMT)) stop("AMT is missing from the patient record")
