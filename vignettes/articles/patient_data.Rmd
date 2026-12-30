@@ -29,7 +29,7 @@ data.frame(ID=1,
            TIME=c(0.0,3),
            DV=c(NA,60.0),
            AMT=c(1000,0),
-           EVID=c(101,0))
+           EVID=c(1,0))
 ```
 
 ## Required fields and data
@@ -44,7 +44,7 @@ EVID
 : Event type. Must be 0 for all observations (concentrations from TDM).
 
 DV 
-: For concentrations. Must be NA when EVID is not 0.
+: As in Dependent Value, for observations (usually, drug concentrations).
 
 Covariates
 : Every covariate defined in the prior `posologyr` model. The column names must match the **covariate** vector from the ppk model.
