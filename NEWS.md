@@ -1,4 +1,4 @@
-# posologyr v1.2.8.999
+# posologyr v1.3.0
 
 ## Additional feature
 * `poso_estim_mean()` estimates the posterior mean of individual parameters 
